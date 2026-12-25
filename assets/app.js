@@ -9,8 +9,9 @@
    - 10-organization explorer (accessible tabs, crossfade swap,
      mobile collapse/expand panel)
    - back-to-top button (visible after y > 320, smooth scroll / auto on reduced motion)
-   - background music toggle (volume .22, sound-ON default intent, plays once per session
-     on first entry, no loop, retries on the first user gesture if autoplay is blocked)
+   - background music toggle (volume .22, sound-ON default intent on the first visit of a session,
+     no loop; the 702KB mp3 carries only data-src — the src is assigned on the first user gesture
+     or toggle click, so the initial cold load makes zero network request for the audio)
    - chapter dots rail (>=900px): scroll-spy aria-current + smooth scrollIntoView
    ============================================================ */
 (function () {
@@ -127,7 +128,16 @@
     var bgmPending = false;      /* 켜짐 의도(재생 중이거나 첫 제스처를 기다리는 중) → 버튼은 🔊 아이콘 */
     var bgmGestureArmed = false;
     var bgmGestureTypes = ['pointerdown', 'touchstart', 'click', 'wheel', 'keydown'];
+    var bgmLazySrc = bgmAudio.getAttribute('data-src') || ''; /* 702KB mp3 — 첫 사용자 제스처 전에는 src 조차 없다 */
+    var bgmSrcLoaded = false;
     bgmAudio.volume = BGM_VOL;
+
+    /* 첫 사용자 제스처/버튼 클릭 때에만 음원 주소를 붙인다 (초기 로드 네트워크 요청 0) */
+    var bgmLoadSrc = function () {
+      if (bgmSrcLoaded) return;
+      bgmSrcLoaded = true;
+      if (bgmLazySrc && !bgmAudio.getAttribute('src')) bgmAudio.setAttribute('src', bgmLazySrc);
+    };
 
     var bgmRead = function () { try { return window.sessionStorage.getItem(BGM_KEY) === '1'; } catch (e) { return false; } };
     var bgmWrite = function () { try { window.sessionStorage.setItem(BGM_KEY, '1'); } catch (e) {} };
@@ -145,18 +155,19 @@
       if (!bgmGestureArmed) return;
       bgmGestureArmed = false;
       bgmGestureTypes.forEach(function (t) { window.removeEventListener(t, bgmFirstGesture, true); });
-      window.removeEventListener('scroll', bgmFirstGesture, true);
     };
 
     var bgmArmGesture = function () {
       if (bgmGestureArmed) return;
       bgmGestureArmed = true;
+      /* scroll 는 고정하지 않는다 — 해시(#channels · #studio) 진입·슬라이드 정착의 프로그램 스크롤까지
+         사용자 제스처로 오인해 음원을 불러오지 않도록. 실제 스크롤은 wheel·touchstart·pointerdown·keydown 이 잡는다. */
       bgmGestureTypes.forEach(function (t) { window.addEventListener(t, bgmFirstGesture, { capture: true, passive: true }); });
-      window.addEventListener('scroll', bgmFirstGesture, { capture: true, passive: true });
     };
 
     var bgmFirstGesture = function (ev) {
-      /* 토글 버튼을 직접 누른 것은 수동 조작에 맡긴다 */
+      /* 토글 버튼을 직접 누른 것은 수동 조작에 맡기고, 스크립트로 만든 비신뢰 이벤트는 무시한다 */
+      if (ev && ev.isTrusted === false) return;
       if (ev && ev.target && ev.target.closest && ev.target.closest('.bgm-toggle')) return;
       if (!bgmPending || !bgmAudio.paused) return;
       bgmDisarmGesture();
@@ -165,6 +176,7 @@
 
     var bgmStart = function () {
       bgmPending = true;
+      bgmLoadSrc();
       bgmAudio.volume = BGM_VOL;
       syncBgm();
       var p = bgmAudio.play();
@@ -182,23 +194,13 @@
       }
     };
 
-    // 1) 세션 첫 진입: 초기 로딩을 막지 않도록(preload="none") load 이후 유휴 시점에 1회 재생 시도 (volume .22)
-    //    그 전에 첫 사용자 제스처가 오면 그때 즉시 재생한다.
+    // 1) 세션 첫 진입: 버튼은 켜짐 의도(🔊)만 표시하고, 702KB 음원은 첫 사용자 제스처(탭·클릭·휠·키)나
+    //    토글 버튼을 누를 때에만 불러온다. 로딩 시점에 play() 를 미리 호출하지 않으므로
+    //    자동재생이 허용된 브라우저에서도 초기 페이지 로드에서 음원 네트워크 요청이 0건이다.
     if (!bgmRead()) {
       bgmPending = true;
       syncBgm();
       bgmArmGesture();
-      var bgmKick = function () {
-        if (bgmRead() || !bgmPending || !bgmAudio.paused) return;
-        bgmDisarmGesture();
-        bgmStart();
-      };
-      var bgmSchedule = function () {
-        if (window.requestIdleCallback) window.requestIdleCallback(bgmKick, { timeout: 1800 });
-        else window.setTimeout(bgmKick, 600);
-      };
-      if (doc.readyState === 'complete') bgmSchedule();
-      else window.addEventListener('load', bgmSchedule, { once: true, passive: true });
     } else {
       // 같은 세션 재방문: 자동재생은 하지 않고, 버튼도 실제 상태(꺼짐)로
       bgmPending = false;

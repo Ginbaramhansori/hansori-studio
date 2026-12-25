@@ -128,9 +128,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 }
 .site-header.is-scrolled{
   height:64px;
-  background:rgba(250,247,240,.94);
-  -webkit-backdrop-filter:blur(8px) saturate(1.1);
-  backdrop-filter:blur(8px) saturate(1.1);
+  background:rgba(250,247,240,.975);
 }
 .site-header.is-scrolled::after{opacity:1}
 
@@ -221,7 +219,7 @@ body.menu-open .menu-btn{background:rgba(250,247,240,.12);border-color:rgba(250,
 body.menu-open .menu-btn span{background:var(--ivory)}
 body.menu-open .menu-btn span:nth-child(1){transform:translateY(3.5px) rotate(45deg)}
 body.menu-open .menu-btn span:nth-child(2){transform:translateY(-3.5px) rotate(-45deg)}
-body.menu-open .site-header{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.menu-open .site-header{background:transparent}
 body.menu-open .site-header::after{opacity:0}
 body.menu-open .brand__ko{color:var(--ivory)}
 body.menu-open .brand__en{color:rgba(250,247,240,.55)}
@@ -1748,7 +1746,7 @@ html.slide-motion .slide-current .slide-stagger{
      #studio 섹션과 그 윗단계 카드 #channels 부터 켜지고, 멀리 위(#top~#works)·아래(#connect·footer)에서만 정지.
      ticker·별·스탬프·스크롤선은 해당 슬라이드가 현재(.is-visible)일 때만 재생 (JS가 토글)
    · 정지 기본값은 html.js.slide-motion 이 있을 때만 적용 — JS 미실행·구캐시·판정 누락 시에도 기본 running
-   · backdrop-filter 블러는 헤더 스크롤 상태(blur 8px)에만 남기고 나머지는 단색 반투명 배경
+   · 유리 블러 없음 (2026-12-26 감사 반영) — 헤더 스크롤 상태는 단색 반투명(0.975) 배경만
    ============================================================ */
 .js.slide-motion .slide-js{contain:layout style}
 .js.slide-motion .arch-rotor,
