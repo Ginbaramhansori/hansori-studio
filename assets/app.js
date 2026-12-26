@@ -255,7 +255,7 @@
   (function slideEngine() {
     if (reduceMotion || !window.requestAnimationFrame) return;
 
-    var SLIDESEL = '.hero,#plate,#manifesto,.interlude,.works .sec-head,.work,.upcoming,.channels .sec-head,.dir__group,.architecture .sec-head,#pipeline,.explorer,#connect,.footer';
+    var SLIDESEL = '.hero,#plate,#manifesto,.interlude,.works .sec-head,.work,.upcoming,.channels .sec-head,.dir__group,.architecture .sec-head,#pipeline,.factories,.explorer,#connect,.footer';
     var STAGGERSEL = '.sec-label,.sec-title,.sec-note,.hero__copy,.hero__visual,.plate__frame,.plate__bar,.manifesto__top,.manifesto__lead,.manifesto__aside,.stats,.work__media,.work__info,.lookbook,.upcoming__main,.upcoming__status,.interlude__quote,.dir__h,.pipe,.explorer__tabs,.explorer__stage,.connect__title,.connect__links,.connect__note,.footer__top,.footer__wordmark,.footer__notice';
     var STATES = ['slide-current', 'slide-past', 'slide-peek', 'slide-next'];
     var COOLDOWN = 680;   /* 짧은 연속 휠 잠금 (ms) */
