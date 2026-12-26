@@ -1785,8 +1785,8 @@ html.slide-motion .slide-current .slide-stagger{
 }
 
 /* ---------- 02 Works — 가상 모델 02 오늘하루 · 03 새벽 (3컷 기준 시트) ---------- */
-.work--oneul .work__info{grid-column:9 / span 4;align-self:start}
-.work--oneul .sheetlook{grid-column:1 / span 7}
+.work--oneul .work__info{grid-column:9 / span 4;grid-row:1;align-self:start}
+.work--oneul .sheetlook{grid-column:1 / span 7;grid-row:1}
 .work--saebyeok .work__info{grid-column:1 / span 4;grid-row:1;align-self:start}
 .work--saebyeok .sheetlook{grid-column:6 / span 7}
 .look.sheetlook{margin-top:0;--d:.05s}
