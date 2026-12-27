@@ -1821,3 +1821,13 @@ html.slide-motion .slide-current .slide-stagger{
   .factory{padding:14px}
   .ai-note{font-size:9.5px;padding:4px 8px}
 }
+
+/* 2026-12-27 대표 지시: 대문 폰트 기준으로 대문 이후 카드 폰트 통일 */
+main section:not(.hero), main section:not(.hero) p, main section:not(.hero) li,
+main section:not(.hero) dd, main section:not(.hero) dt{
+  font-family:var(--serif-ko);
+}
+main section:not(.hero) h2, main section:not(.hero) h3, main section:not(.hero) h4{
+  font-family:var(--serif-ko);
+  letter-spacing:-.01em;
+}
