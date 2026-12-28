@@ -1,6 +1,6 @@
 // 한소리 × 하루 스튜디오 쇼룸 서비스 워커
 // 전략: 캐시 먼저 보여주고, 뒤에서 새 버전으로 갱신 (stale-while-revalidate)
-const CACHE = 'hansori-studio-v20261227a';
+const CACHE = 'hansori-studio-v20261229a';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
